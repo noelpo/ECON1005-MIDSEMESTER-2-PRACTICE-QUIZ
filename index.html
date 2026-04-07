@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECON1005 | Midsemester 2 Assessment</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0b1d3a;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --cream: #f9f5ec;
+    --white: #ffffff;
+    --green: #2e7d5e;
+    --red: #b03a2e;
+    --muted: #8a8f9c;
+    --border: #ddd5c4;
+    --card-bg: #ffffff;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--navy);
+    min-height: 100vh;
+  }
+
+  /* ─── HEADER ─── */
+  #header {
+    background: var(--navy);
+    color: var(--white);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 16px rgba(11,29,58,0.18);
+  }
+  #header .brand {
+    display: flex;
+    flex-direction: column;
+  }
+  #header .brand .course {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: var(--gold);
+    letter-spacing: 0.04em;
+  }
+  #header .brand .sub {
+    font-size: 0.78rem;
+    color: #a8b4c8;
+    margin-top: 2px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  #timer-box {
+    background: rgba(201,168,76,0.12);
+    border: 1.5px solid var(--gold);
+    border-radius: 10px;
+    padding: 8px 22px;
+    text-align: center;
+  }
+  #timer-box .timer-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold-light);
+    margin-bottom: 2px;
+  }
+  #timer {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.06em;
+  }
+  #timer.warning { color: #e07b4a; }
+  #timer.danger  { color: #d64c4c; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.55} }
+
+  #progress-bar-wrap {
+    background: var(--navy);
+    padding: 0 32px 12px;
+    position: sticky;
+    top: 70px;
+    z-index: 99;
+  }
+  #progress-track {
+    background: rgba(255,255,255,0.1);
+    border-radius: 99px;
+    height: 5px;
+    overflow: hidden;
+  }
+  #progress-fill {
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+  #progress-label {
+    font-size: 0.72rem;
+    color: #a8b4c8;
+    text-align: right;
+    margin-top: 5px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ─── SCREENS ─── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ─── INTRO ─── */
+  #intro-screen {
+    max-width: 640px;
+    margin: 60px auto;
+    padding: 0 20px;
+    text-align: center;
+  }
+  .intro-card {
+    background: var(--white);
+    border-radius: 18px;
+    padding: 52px 48px;
+    box-shadow: 0 8px 40px rgba(11,29,58,0.10);
+    border: 1px solid var(--border);
+  }
+  .intro-card .shield {
+    width: 64px; height: 64px;
+    background: var(--navy);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 22px;
+    font-size: 1.8rem;
+  }
+  .intro-card h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    color: var(--navy);
+    margin-bottom: 8px;
+  }
+  .intro-card .subtitle {
+    color: var(--muted);
+    font-size: 0.92rem;
+    margin-bottom: 28px;
+  }
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 32px;
+    text-align: left;
+  }
+  .info-item {
+    background: var(--cream);
+    border-radius: 10px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+  }
+  .info-item .lbl { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); margin-bottom: 4px; }
+  .info-item .val { font-weight: 600; font-size: 0.95rem; color: var(--navy); }
+  .rules { text-align: left; margin-bottom: 32px; }
+  .rules p { font-size: 0.88rem; color: #555; line-height: 1.7; }
+  .rules p + p { margin-top: 6px; }
+  .rules span { color: var(--navy); font-weight: 600; }
+
+  .btn-primary {
+    background: var(--navy);
+    color: var(--white);
+    border: none;
+    border-radius: 10px;
+    padding: 15px 44px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.97rem;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: background 0.2s, transform 0.15s;
+    display: inline-block;
+  }
+  .btn-primary:hover { background: #172e5c; transform: translateY(-1px); }
+
+  /* ─── QUIZ ─── */
+  #quiz-screen {
+    max-width: 740px;
+    margin: 40px auto;
+    padding: 0 20px 80px;
+  }
+
+  .q-card {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 36px 40px;
+    box-shadow: 0 4px 24px rgba(11,29,58,0.08);
+    border: 1px solid var(--border);
+    animation: fadeUp 0.35s ease;
+  }
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(14px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+
+  .q-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .q-num {
+    background: var(--navy);
+    color: var(--gold);
+    border-radius: 8px;
+    padding: 5px 13px;
+    font-family: 'Playfair Display', serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .q-topic {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 11px;
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .q-text {
+    font-size: 1.02rem;
+    line-height: 1.75;
+    color: var(--navy);
+    margin-bottom: 26px;
+  }
+
+  .scenario-box {
+    background: #eef3fa;
+    border-left: 4px solid var(--navy);
+    border-radius: 0 10px 10px 0;
+    padding: 14px 18px;
+    margin-bottom: 22px;
+    font-size: 0.88rem;
+    color: #2a3a55;
+    line-height: 1.65;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .opt {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: border-color 0.18s, background 0.18s;
+    font-size: 0.95rem;
+    color: var(--navy);
+    user-select: none;
+    background: var(--white);
+  }
+  .opt:hover { border-color: var(--gold); background: #fffbf2; }
+  .opt.selected { border-color: var(--navy); background: #eef3fa; }
+  .opt .opt-letter {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: var(--cream);
+    border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.82rem;
+    color: var(--navy);
+    flex-shrink: 0;
+    transition: background 0.18s, border-color 0.18s;
+  }
+  .opt.selected .opt-letter { background: var(--navy); border-color: var(--navy); color: var(--gold); }
+
+  .q-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 28px;
+  }
+  .btn-next {
+    background: var(--gold);
+    color: var(--navy);
+    border: none;
+    border-radius: 10px;
+    padding: 13px 36px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.18s, transform 0.15s;
+    opacity: 0.35;
+    pointer-events: none;
+    letter-spacing: 0.03em;
+  }
+  .btn-next.enabled { opacity: 1; pointer-events: all; }
+  .btn-next.enabled:hover { background: var(--gold-light); transform: translateY(-1px); }
+
+  /* ─── RESULTS ─── */
+  #results-screen {
+    max-width: 780px;
+    margin: 40px auto;
+    padding: 0 20px 80px;
+  }
+  .results-header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  .score-ring {
+    width: 120px; height: 120px;
+    margin: 0 auto 20px;
+    position: relative;
+  }
+  .score-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .score-ring .ring-bg { fill: none; stroke: var(--border); stroke-width: 10; }
+  .score-ring .ring-fill { fill: none; stroke: var(--gold); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 1s ease; }
+  .score-text {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    text-align: center;
+  }
+  .score-text .big { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: var(--navy); }
+  .score-text .of { font-size: 0.78rem; color: var(--muted); }
+  .results-header h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--navy); margin-bottom: 6px; }
+  .results-header p { color: var(--muted); font-size: 0.92rem; }
+
+  .review-list { display: flex; flex-direction: column; gap: 18px; }
+  .review-card {
+    background: var(--white);
+    border-radius: 14px;
+    padding: 24px 28px;
+    border: 1.5px solid var(--border);
+    box-shadow: 0 2px 12px rgba(11,29,58,0.05);
+  }
+  .review-card.correct { border-left: 5px solid var(--green); }
+  .review-card.incorrect { border-left: 5px solid var(--red); }
+  .review-top {
+    display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px;
+  }
+  .badge-correct { background: #e8f5f0; color: var(--green); border: 1px solid #b4dece; border-radius: 6px; padding: 3px 10px; font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
+  .badge-incorrect { background: #faeaea; color: var(--red); border: 1px solid #e8b4b4; border-radius: 6px; padding: 3px 10px; font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
+  .review-q { font-size: 0.93rem; color: var(--navy); line-height: 1.6; }
+  .review-answers { display: flex; flex-direction: column; gap: 7px; margin-top: 12px; }
+  .review-ans {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 0.88rem; padding: 9px 14px; border-radius: 8px;
+  }
+  .review-ans.your-correct { background: #e8f5f0; color: var(--green); }
+  .review-ans.your-wrong   { background: #faeaea; color: var(--red); }
+  .review-ans.correct-ans  { background: #eef3fa; color: var(--navy); font-weight: 600; }
+  .review-ans .icon { font-size: 1rem; flex-shrink: 0; }
+
+  .results-footer { text-align: center; margin-top: 36px; }
+
+  /* ─── TIMEOUT ─── */
+  #timeout-screen {
+    max-width: 500px; margin: 100px auto; padding: 0 20px; text-align: center;
+  }
+  .timeout-card {
+    background: var(--white); border-radius: 18px; padding: 52px 40px;
+    box-shadow: 0 8px 40px rgba(11,29,58,0.10); border: 1px solid var(--border);
+  }
+  .timeout-card .icon { font-size: 3rem; margin-bottom: 18px; }
+  .timeout-card h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; margin-bottom: 10px; color: var(--navy); }
+  .timeout-card p { color: var(--muted); font-size: 0.92rem; margin-bottom: 28px; }
+
+  @media(max-width:600px){
+    .q-card { padding: 24px 20px; }
+    .intro-card { padding: 36px 24px; }
+    .info-grid { grid-template-columns: 1fr; }
+    #header { padding: 14px 18px; }
+    #progress-bar-wrap { padding: 0 18px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div id="header">
+  <div class="brand">
+    <span class="course">ECON1005 — Statistics</span>
+    <span class="sub">Midsemester 2 Assessment</span>
+  </div>
+  <div id="timer-box">
+    <div class="timer-label">Time Remaining</div>
+    <div id="timer">40:00</div>
+  </div>
+</div>
+<div id="progress-bar-wrap" style="display:none;">
+  <div id="progress-track"><div id="progress-fill"></div></div>
+  <div id="progress-label">Question 1 of 20</div>
+</div>
+
+<!-- INTRO -->
+<div id="intro-screen" class="screen active">
+  <div class="intro-card">
+    <div class="shield">📊</div>
+    <h1>ECON1005 Quiz</h1>
+    <p class="subtitle">No Limits Tutorial Service &nbsp;·&nbsp; Midsemester 2</p>
+    <div class="info-grid">
+      <div class="info-item"><div class="lbl">Questions</div><div class="val">20 Questions</div></div>
+      <div class="info-item"><div class="lbl">Duration</div><div class="val">40 Minutes</div></div>
+      <div class="info-item"><div class="lbl">Format</div><div class="val">Multiple Choice</div></div>
+      <div class="info-item"><div class="lbl">Contact</div><div class="val">1876-569-2703</div></div>
+    </div>
+    <div class="rules">
+      <p><span>→</span> You must answer each question before proceeding to the next.</p>
+      <p><span>→</span> The timer begins when you click <em>Start Assessment</em>.</p>
+      <p><span>→</span> Your results and correct answers will be shown at the end.</p>
+      <p><span>→</span> If time expires, the quiz will auto-submit your answers.</p>
+    </div>
+    <button class="btn-primary" onclick="startQuiz()">Start Assessment →</button>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz-screen" class="screen">
+  <div class="q-card" id="q-card"></div>
+</div>
+
+<!-- RESULTS -->
+<div id="results-screen" class="screen">
+  <div class="results-header">
+    <div class="score-ring">
+      <svg viewBox="0 0 120 120">
+        <circle class="ring-bg" cx="60" cy="60" r="52"/>
+        <circle class="ring-fill" id="ring-fill" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"/>
+      </svg>
+      <div class="score-text">
+        <div class="big" id="score-big">0</div>
+        <div class="of" id="score-of">/ 20</div>
+      </div>
+    </div>
+    <h2 id="results-title">Assessment Complete</h2>
+    <p id="results-sub"></p>
+  </div>
+  <div class="review-list" id="review-list"></div>
+  <div class="results-footer">
+    <button class="btn-primary" onclick="location.reload()">Retake Quiz</button>
+  </div>
+</div>
+
+<!-- TIMEOUT -->
+<div id="timeout-screen" class="screen">
+  <div class="timeout-card">
+    <div class="icon">⏰</div>
+    <h2>Time's Up!</h2>
+    <p>Your 40 minutes have elapsed. Your quiz has been auto-submitted with the answers you provided.</p>
+    <button class="btn-primary" onclick="showResults()">View Results →</button>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    topic: "Normal Distribution",
+    scenario: "The distribution of annual profits for Juicy Patties branches was approximately normal with mean $62,000 and standard deviation $34,000. The manager is conducting an audit of branches with the lowest 20% of profits.",
+    text: "What is the closest maximum annual profit at a branch where managers conduct an audit?",
+    options: ["$14,450","$22,500","$33,440","$42,225"],
+    answer: 2
+  },
+  {
+    topic: "Probability Distribution",
+    scenario: "A football analyst is studying the number of goals scored by a top EPL striker. X can take values 2, 3, 4, 5 with P(X): 0.125, m, 0.375, 0.25.",
+    text: "What is the value of m?",
+    options: ["0.125","0.25","0.50","0.75"],
+    answer: 1
+  },
+  {
+    topic: "Expected Value",
+    scenario: "Using the same EPL striker scenario: X ∈ {2, 3, 4, 5} with P(X) = {0.125, 0.25, 0.375, 0.25}.",
+    text: "What is the expected number of goals (E[X])?",
+    options: ["3.2500","3.5000","3.7500","4.0000"],
+    answer: 2
+  },
+  {
+    topic: "Standard Deviation",
+    scenario: "Using the same EPL striker scenario: X ∈ {2, 3, 4, 5} with P(X) = {0.125, 0.25, 0.375, 0.25} and E[X] = 3.75.",
+    text: "What is the standard deviation of X?",
+    options: ["0.7500","0.8750","0.9682","1.0000"],
+    answer: 2
+  },
+  {
+    topic: "Distribution Identification",
+    scenario: "Jamaica's passes per match follow a bell-shaped, symmetric distribution with mean 420 and standard deviation 50.",
+    text: "What is the correct method to find the probability that Jamaica completes more than 500 passes in a match?",
+    options: ["Binomial (use binomial formula)","Binomial (use normal approximation)","Normal but use binomial method","Normal distribution (use normal tables)"],
+    answer: 3
+  },
+  {
+    topic: "Distribution Identification",
+    scenario: "The chance a partygoer at Carnival is wearing a full proper costume is only 4%. We want the probability that at least 4 out of 25 randomly selected partygoers are in full costume.",
+    text: "What is the correct method to determine this probability?",
+    options: ["Binomial (use binomial formula)","Binomial (use normal approximation)","Normal but use binomial method","Normal distribution (use normal tables)"],
+    answer: 0
+  },
+  {
+    topic: "Normal Distribution — Percentile",
+    scenario: "Times before Jamaica conceded their first goal are normally distributed: mean = 55 min, standard deviation = 16 min. The coaching staff rewards matches in the top 5% of longest times before conceding.",
+    text: "What is the closest cutoff time?",
+    options: ["13 minutes","28 minutes","45 minutes","67 minutes","81 minutes"],
+    answer: 4
+  },
+  {
+    topic: "Normal Distribution — Parameters",
+    scenario: "A normal distribution curve has center value 63. The marked values along the curve are: 51, 55, 59, 63, 67, 71, 75.",
+    text: "What are the mean and standard deviation?",
+    options: ["Mean = 63, Standard deviation = 3","Mean = 63, Standard deviation = 4","Mean = 59, Standard deviation = 4","Mean = 63, Standard deviation = 12"],
+    answer: 1
+  },
+  {
+    topic: "Probability Distribution — Validity",
+    scenario: "A probability distribution is given by f(x) = (2x + 2) / c for x = 0, 1, 2, 3, 4.",
+    text: "For the distribution to be valid, what is the value of c?",
+    options: ["1/30","30","15","1/15","20","25"],
+    answer: 1
+  },
+  {
+    topic: "Binomial Distribution",
+    scenario: "An airline has 10 first-class seats but sells 12 tickets. Historical data show that 40% of passengers do not show up. Passengers decide independently.",
+    text: "What is the probability that the airline will face a penalty (more than 10 passengers show up)?",
+    options: ["0.0196","0.0639","0.0835","0.9804","0.00032"],
+    answer: 0
+  },
+  {
+    topic: "Binomial — Expected Value",
+    scenario: "An airline has 10 first-class seats but sells 12 tickets. Historical data show that 40% of passengers do not show up.",
+    text: "What is the average number of first-class passengers that will show up?",
+    options: ["4.8","6.0","7.2","12.0"],
+    answer: 2
+  },
+  {
+    topic: "Conditional Probability",
+    scenario: "You and Joanna recently graduated. P(both get a job) = 0.32, P(Joanna gets job) = 0.5. Given that you got the job, P(Joanna gets job) = 0.8.",
+    text: "What is the probability that you get the job?",
+    options: ["0.40","0.80","0.64","0.32","0.50"],
+    answer: 0
+  },
+  {
+    topic: "Binomial — Notation",
+    scenario: "",
+    text: "For a binomial distribution, which of the following is equivalent to 'at most 6'?",
+    options: ["P(X > 6)","1 − P(X < 6)","1 − P(X > 6)","1 − P(X ≤ 6)"],
+    answer: 2
+  },
+  {
+    topic: "Probability — Independence",
+    scenario: "House designs: P(Contemporary) = 0.1, P(Craftsman) = 0.6, P(Greek Revival) = 0.3. Two designs are selected at random.",
+    text: "What is the probability that none of the selected designs are Craftsman?",
+    options: ["0.16","0.40","0.36","0.24"],
+    answer: 0
+  },
+  {
+    topic: "Conditional Probability",
+    scenario: "You and Joanna are applying for jobs. P(both get a job) = 0.32, P(you get a job) = 0.5, P(Joanna gets a job) = 0.4.",
+    text: "Given that Joanna gets the job, what is the probability that you get the job?",
+    options: ["0.8","0.5","0.64","0.25","0.72"],
+    answer: 0
+  },
+  {
+    topic: "Normal Distribution — Probability",
+    scenario: "The time (in minutes) before Jamaica conceded its first goal is normally distributed: mean = 20 min, standard deviation = 5 min.",
+    text: "What is the probability that Jamaica concedes between 16 and 25 minutes?",
+    options: ["0.6294","0.1359","0.9236","0.9772","0.6826"],
+    answer: 0
+  },
+  {
+    topic: "Normal Distribution — Z-score",
+    scenario: "Same scenario: time before Jamaica concedes is N(20, 5²).",
+    text: "What is the correct probability statement for 'Jamaica concedes its first goal in more than 15 minutes'?",
+    options: ["P(X < 15)","P(Z < 1.00)","P(Z > −1.00)","P(Z > 1.00)","P(X > −1.00)"],
+    answer: 2
+  },
+  {
+    topic: "Z-score Comparison",
+    scenario: "Community A: mean = 60, std = 6, household scored 54. Community B: mean = 75, std = 10, same household scored 68. Both distributions are bell-shaped.",
+    text: "In which community did the household perform relatively better?",
+    options: ["Community A","Community B","The household performed equally well in both","It cannot be determined"],
+    answer: 1
+  },
+  {
+    topic: "Normal Distribution — Review",
+    scenario: "A set of exam scores is normally distributed. The Empirical Rule states that approximately 68% of data falls within 1 standard deviation of the mean.",
+    text: "If the mean is 70 and standard deviation is 8, what percentage of students scored between 62 and 78?",
+    options: ["34%","50%","68%","95%"],
+    answer: 2
+  },
+  {
+    topic: "Probability — Addition Rule",
+    scenario: "",
+    text: "Two events A and B are mutually exclusive. P(A) = 0.35 and P(B) = 0.25. What is P(A or B)?",
+    options: ["0.10","0.0875","0.60","0.50"],
+    answer: 2
+  }
+];
+
+const LETTERS = ['A','B','C','D','E','F'];
+let currentQ = 0;
+let userAnswers = Array(QUESTIONS.length).fill(null);
+let timerInterval = null;
+let secondsLeft = 40 * 60;
+let quizStarted = false;
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startQuiz() {
+  showScreen('quiz-screen');
+  document.getElementById('progress-bar-wrap').style.display = 'block';
+  startTimer();
+  renderQuestion();
+}
+
+function startTimer() {
+  timerInterval = setInterval(() => {
+    secondsLeft--;
+    const m = Math.floor(secondsLeft / 60).toString().padStart(2,'0');
+    const s = (secondsLeft % 60).toString().padStart(2,'0');
+    const el = document.getElementById('timer');
+    el.textContent = `${m}:${s}`;
+    if (secondsLeft <= 300 && secondsLeft > 60) el.className = 'warning';
+    if (secondsLeft <= 60) el.className = 'danger';
+    if (secondsLeft <= 0) {
+      clearInterval(timerInterval);
+      showScreen('timeout-screen');
+    }
+  }, 1000);
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[currentQ];
+  const total = QUESTIONS.length;
+
+  // progress
+  document.getElementById('progress-fill').style.width = `${(currentQ/total)*100}%`;
+  document.getElementById('progress-label').textContent = `Question ${currentQ+1} of ${total}`;
+
+  const opts = q.options.map((o,i) => `
+    <div class="opt ${userAnswers[currentQ]===i?'selected':''}" onclick="selectOpt(${i})" id="opt-${i}">
+      <span class="opt-letter">${LETTERS[i]}</span>
+      <span>${o}</span>
+    </div>`).join('');
+
+  const scenarioBlock = q.scenario
+    ? `<div class="scenario-box">${q.scenario}</div>` : '';
+
+  const nextLabel = currentQ === total-1 ? 'Submit Quiz →' : 'Next Question →';
+  const enabled = userAnswers[currentQ] !== null ? 'enabled' : '';
+
+  document.getElementById('q-card').innerHTML = `
+    <div class="q-meta">
+      <span class="q-num">Q${currentQ+1}</span>
+      <span class="q-topic">${q.topic}</span>
+    </div>
+    ${scenarioBlock}
+    <div class="q-text">${q.text}</div>
+    <div class="options">${opts}</div>
+    <div class="q-footer">
+      <button class="btn-next ${enabled}" id="btn-next" onclick="nextQuestion()">${nextLabel}</button>
+    </div>
+  `;
+}
+
+function selectOpt(i) {
+  userAnswers[currentQ] = i;
+  document.querySelectorAll('.opt').forEach((el,idx) => {
+    el.classList.toggle('selected', idx===i);
+    el.querySelector('.opt-letter').style.background = idx===i ? 'var(--navy)' : '';
+    el.querySelector('.opt-letter').style.color = idx===i ? 'var(--gold)' : '';
+    el.querySelector('.opt-letter').style.borderColor = idx===i ? 'var(--navy)' : '';
+  });
+  document.getElementById('btn-next').classList.add('enabled');
+}
+
+function nextQuestion() {
+  if (userAnswers[currentQ] === null) return;
+  if (currentQ < QUESTIONS.length - 1) {
+    currentQ++;
+    renderQuestion();
+    window.scrollTo({top:0,behavior:'smooth'});
+  } else {
+    clearInterval(timerInterval);
+    showResults();
+  }
+}
+
+function showResults() {
+  clearInterval(timerInterval);
+  document.getElementById('progress-bar-wrap').style.display = 'none';
+  showScreen('results-screen');
+
+  let score = 0;
+  QUESTIONS.forEach((q,i) => { if (userAnswers[i] === q.answer) score++; });
+
+  const pct = score / QUESTIONS.length;
+  document.getElementById('score-big').textContent = score;
+  document.getElementById('score-of').textContent = `/ ${QUESTIONS.length}`;
+
+  const grade = pct >= 0.8 ? 'Excellent work! 🎉' : pct >= 0.6 ? 'Good effort — keep reviewing.' : 'Keep practising — you\'ve got this!';
+  document.getElementById('results-title').textContent = `You scored ${score} out of ${QUESTIONS.length}`;
+  document.getElementById('results-sub').textContent = grade;
+
+  // ring animation
+  const circ = 326.7;
+  setTimeout(() => {
+    document.getElementById('ring-fill').style.strokeDashoffset = circ - circ * pct;
+  }, 200);
+
+  // build review
+  const list = document.getElementById('review-list');
+  list.innerHTML = QUESTIONS.map((q,i) => {
+    const correct = userAnswers[i] === q.answer;
+    const badge = correct
+      ? '<span class="badge-correct">✓ Correct</span>'
+      : '<span class="badge-incorrect">✗ Incorrect</span>';
+
+    let answerRows = '';
+    if (!correct) {
+      const yourAns = userAnswers[i] !== null ? q.options[userAnswers[i]] : 'Not answered';
+      answerRows += `<div class="review-ans your-wrong"><span class="icon">✗</span> Your answer: ${yourAns}</div>`;
+      answerRows += `<div class="review-ans correct-ans"><span class="icon">✓</span> Correct answer: ${q.options[q.answer]}</div>`;
+    } else {
+      answerRows += `<div class="review-ans your-correct"><span class="icon">✓</span> Your answer: ${q.options[userAnswers[i]]}</div>`;
+    }
+
+    const sc = q.scenario ? `<div style="font-size:0.82rem;color:var(--muted);margin-bottom:6px;font-style:italic;">${q.scenario.substring(0,120)}${q.scenario.length>120?'…':''}</div>` : '';
+
+    return `
+      <div class="review-card ${correct?'correct':'incorrect'}">
+        <div class="review-top">
+          ${badge}
+          <div class="review-q"><strong>Q${i+1}.</strong> ${q.text}</div>
+        </div>
+        <div class="review-answers">${answerRows}</div>
+      </div>`;
+  }).join('');
+}
+</script>
+</body>
+</html>
